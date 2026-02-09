@@ -1,0 +1,8 @@
+{
+    "name": "agent-team",
+    "description": "Agent team management plugin with role-based task assignment and team knowledge management",
+    "version": "0.0.1",
+    "author": {
+        "name": "dskst"
+    }
+}
