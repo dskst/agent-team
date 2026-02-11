@@ -4,57 +4,57 @@ description: Execute tasks using a coordinated agent team with role-based assign
 allowed-tools: TeamCreate, TeamDelete, TaskCreate, TaskUpdate, TaskList, TaskGet, SendMessage, Read, Write, Bash, AskUserQuestion
 ---
 
-# Agent Team Execution
+# Agent Team の実行
 
-This skill creates and manages a coordinated team of specialized agents to execute complex tasks with built-in quality assurance and persistent learning.
+このスキルは、品質保証と継続的な学習を組み込んだ専門エージェントの協調チームを作成・管理し、複雑なタスクを実行します。
 
-## When to Activate
+## いつ有効にするか
 
-Activate this skill when:
-- Complex tasks require multiple specialized perspectives
-- User explicitly requests team-based or collaborative approach
-- Task benefits from structured review and critique
-- Need to leverage accumulated team knowledge from past executions
+次の場合にこのスキルを有効にしてください：
+- 複雑なタスクに複数の専門的視点が必要なとき
+- ユーザーがチームベースまたは協調アプローチを明示的に依頼したとき
+- タスクが構造化されたレビューと批評の恩恵を受けるとき
+- 過去の実行から蓄積されたチームナレッジを活用したいとき
 
-## Available Roles
+## 利用可能なロール
 
-This skill uses Claude Code's custom subagent system. Agent roles are defined in `.claude/agents/` as Markdown files.
+このスキルは Claude Code のカスタムサブエージェント機能を使用します。エージェントロールは `.claude/agents/` に Markdown ファイルとして定義されています。
 
-Each role definition includes:
+各ロール定義には以下が含まれます：
 
-- Role ID and human-readable name
-- Description and responsibilities
-- Detailed instructions for the agent
+- ロール ID と人間が読める名前
+- 説明と責任範囲
+- エージェント向けの詳細な指示
 
-To see all available roles, check the files in `.claude/agents/`.
+利用可能な全ロールを確認するには、`.claude/agents/` 内のファイルを参照してください。
 
-### Key Roles
+### 主要なロール
 
-**devils-advocate** (Devil's Advocate) - **ALWAYS REQUIRED**
+**devils-advocate**（デビルズ・アドボケート）- **常に必須**
 
-- This role is mandatory for every team
-- Defined in `.claude/agents/devils-advocate.md`
-- Challenges assumptions and decisions
-- Identifies potential problems and risks
-- Provides critical perspective to improve outcomes
+- このロールはすべてのチームで必須です
+- `.claude/agents/devils-advocate.md` で定義
+- 仮定と決定に異議を唱える
+- 潜在的な問題とリスクを特定する
+- 結果を改善するための批判的視点を提供する
 
-### Common Role Selections
+### よく使うロールの組み合わせ
 
-- **For feature implementation**: architect, backend/frontend, reviewer, tester, devils-advocate
-- **For security-related tasks**: security, backend, reviewer, devils-advocate
-- **For refactoring**: architect, backend/frontend, reviewer, devils-advocate
-- **For documentation**: documenter, reviewer, devils-advocate
-- **For bug fixes**: backend/frontend, tester, reviewer, devils-advocate
-- **For data tasks**: data-engineer, reviewer, devils-advocate
-- **For infrastructure**: devops, cloud-engineer, sre, devils-advocate
-- **For frontend work**: frontend, ui-ux, reviewer, devils-advocate
-- **For backend work**: backend, reviewer, tester, devils-advocate
+- **機能実装**: architect, backend/frontend, reviewer, tester, devils-advocate
+- **セキュリティ関連**: security, backend, reviewer, devils-advocate
+- **リファクタリング**: architect, backend/frontend, reviewer, devils-advocate
+- **ドキュメント**: documenter, reviewer, devils-advocate
+- **バグ修正**: backend/frontend, tester, reviewer, devils-advocate
+- **データタスク**: data-engineer, reviewer, devils-advocate
+- **インフラ**: devops, cloud-engineer, sre, devils-advocate
+- **フロントエンド**: frontend, ui-ux, reviewer, devils-advocate
+- **バックエンド**: backend, reviewer, tester, devils-advocate
 
-## Process
+## プロセス
 
-### 1. Load Team Knowledge
+### 1. チームナレッジの読み込み
 
-First, check for existing team knowledge from past executions:
+まず、過去の実行から既存のチームナレッジがあるか確認します：
 
 ```bash
 KNOWLEDGE_DIR="skills/agent-team/team-knowledge"
@@ -68,27 +68,27 @@ else
 fi
 ```
 
-**Read the knowledge file if it exists** using the Read tool. This knowledge informs the current execution.
+知識ファイルが存在する場合は **Read ツールで読み込んでください**。このナレッジが現在の実行に反映されます。
 
-### 2. Analyze Task and Select Roles
+### 2. タスクの分析とロールの選択
 
-Based on the user's task, determine which roles are needed. Available roles are defined in `.claude/agents/`.
+ユーザーのタスクに基づき、必要なロールを決めます。利用可能なロールは `.claude/agents/` で定義されています。
 
-**Always include devils-advocate** - this role has `"required": true` in its definition.
+**必ず devils-advocate を含めてください** — このロールは定義で `"required": true` です。
 
-Use the common role selections listed in the "Available Roles" section above as guidance, or select custom combinations based on the task requirements.
+上記「利用可能なロール」のよく使う組み合わせを参考にするか、タスク要件に応じてカスタムの組み合わせを選んでください。
 
-You can list available custom agents with:
+利用可能なカスタムエージェントは次のコマンドで一覧できます：
 
 ```bash
 ls .claude/agents/*.md | xargs -n1 basename -s .md
 ```
 
-Ask the user to confirm the selected roles using AskUserQuestion if the task is ambiguous.
+タスクが曖昧な場合は AskUserQuestion でユーザーに選択したロールの確認を求めてください。
 
-### 3. Create Team
+### 3. チームの作成
 
-Use TeamCreate to establish the team:
+TeamCreate でチームを立ち上げます：
 
 ```
 {
@@ -98,9 +98,9 @@ Use TeamCreate to establish the team:
 }
 ```
 
-### 4. Create Task Breakdown
+### 4. タスクの分解
 
-Create tasks using TaskCreate for each major work item:
+主要な作業項目ごとに TaskCreate でタスクを作成します：
 
 ```
 {
@@ -110,13 +110,13 @@ Create tasks using TaskCreate for each major work item:
 }
 ```
 
-### 5. Spawn Teammates
+### 5. チームメイトの起動
 
-For each selected role, spawn an agent using the Task tool with the custom subagent type.
+選択したロールごとに、Task ツールでカスタムサブエージェントタイプのエージェントを起動します。
 
-The role definitions in `.claude/agents/` are automatically loaded by Claude Code. You can use the role ID directly as the `subagent_type`.
+`.claude/agents/` のロール定義は Claude Code により自動読み込みされます。ロール ID をそのまま `subagent_type` に指定できます。
 
-**Example: Spawning an architect agent**
+**例: architect エージェントの起動**
 
 ```json
 {
@@ -146,27 +146,27 @@ Team coordination instructions:
 }
 ```
 
-**Important Notes:**
+**注意事項：**
 
-- The role definition from `.claude/agents/[role-id].md` provides the base prompt and instructions
-- The `prompt` parameter adds task-specific context and team coordination instructions
-- Use the role ID (filename without .json) as both `subagent_type` and `name`
-- Always include team context and coordination instructions in the prompt
-- The devils-advocate role already includes critical review instructions in its definition
+- `.claude/agents/[role-id].md` のロール定義がベースのプロンプトと指示を提供します
+- `prompt` パラメータでタスク固有の文脈とチーム連携の指示を追加します
+- ロール ID（拡張子なしのファイル名）を `subagent_type` と `name` の両方に使います
+- プロンプトには必ずチームの文脈と連携指示を含めてください
+- devils-advocate ロールは定義に批判的レビューの指示が既に含まれています
 
-### 6. Coordinate Team Execution
+### 6. チーム実行の調整
 
-As team lead:
-1. Monitor team member messages (they arrive automatically)
-2. Assign tasks to idle team members using TaskUpdate
-3. Facilitate communication between team members
-4. Resolve conflicts or blockers
-5. Keep the devils-advocate engaged in reviewing work
-6. Track progress using TaskList
+チームリードとして：
+1. チームメンバーのメッセージを監視する（自動で届きます）
+2. TaskUpdate でアイドルなメンバーにタスクを割り当てる
+3. メンバー間のコミュニケーションを促進する
+4. 対立やブロッカーを解消する
+5. devils-advocate に作業のレビューを継続してもらう
+6. TaskList で進捗を追う
 
-### 7. Capture Learnings
+### 7. 学習の記録
 
-After task completion but **before shutting down the team**, create or update team knowledge:
+タスク完了後、**チームをシャットダウンする前に**、チームナレッジを作成または更新します：
 
 ```bash
 KNOWLEDGE_DIR="skills/agent-team/team-knowledge"
@@ -204,13 +204,13 @@ cat >> "$KNOWLEDGE_FILE" << 'EOF'
 EOF
 ```
 
-**Important**: Use the Write or Edit tool to append to the knowledge file, not just bash redirection.
+**重要**: ナレッジファイルへの追記は、bash のリダイレクトではなく Write または Edit ツールを使ってください。
 
-### 8. Shutdown Team
+### 8. チームのシャットダウン
 
-Once all tasks are complete and learnings are captured:
+全タスクが完了し学習が記録されたら：
 
-1. Send shutdown requests to all team members using SendMessage:
+1. SendMessage で全チームメンバーにシャットダウン要求を送ります：
 ```
 {
   "type": "shutdown_request",
@@ -219,23 +219,23 @@ Once all tasks are complete and learnings are captured:
 }
 ```
 
-2. Wait for shutdown confirmations
+2. シャットダウン確認を待つ
 
-3. Clean up team resources using TeamDelete
+3. TeamDelete でチームリソースをクリーンアップする
 
-### 9. Present Summary
+### 9. サマリーの提示
 
-Provide the user with:
-- Summary of completed work
-- Key decisions made
-- Issues identified and resolved by devils-advocate
-- Learnings captured for future sessions
+ユーザーに以下を伝えます：
+- 完了した作業の要約
+- 主な決定事項
+- devils-advocate が特定・解消した問題
+- 今後のセッション用に記録した学習内容
 
-## Team Knowledge Management
+## チームナレッジの管理
 
-### Knowledge File Structure
+### ナレッジファイルの構造
 
-The `skills/agent-team/team-knowledge/accumulated-knowledge.md` file accumulates learnings across sessions with this format:
+`skills/agent-team/team-knowledge/accumulated-knowledge.md` は、セッションをまたいだ学習を次の形式で蓄積します：
 
 ```markdown
 # Team Knowledge Repository
@@ -249,53 +249,53 @@ This file contains accumulated learnings from agent team executions.
 [Learnings from next session]
 ```
 
-### Git Exclusion
+### Git からの除外
 
-The team-knowledge directory is automatically excluded from git (see .gitignore section below).
+team-knowledge ディレクトリは git から自動的に除外されます（下記 .gitignore を参照）。
 
-## Important Notes
+## 注意事項
 
-- **Devils-advocate is MANDATORY** for every task - this ensures quality
-- Load existing team knowledge at the start of each session
-- Capture learnings before shutting down the team
-- Team knowledge accumulates over time, making the team smarter
-- Teammates go idle between turns - this is normal
-- Use SendMessage to communicate with teammates
-- Always wait for teammates to complete work before requesting shutdown
-- The team lead (you) coordinates but doesn't do all the work
+- **devils-advocate はすべてのタスクで必須**です — 品質を保つため
+- 各セッション開始時に既存のチームナレッジを読み込む
+- チームをシャットダウンする前に学習を記録する
+- チームナレッジは時間とともに蓄積され、チームを賢くする
+- チームメイトはターン間でアイドルになる — 正常な動作です
+- SendMessage でチームメイトと連絡する
+- シャットダウンを依頼する前に、必ずチームメイトの作業完了を待つ
+- チームリード（あなた）は調整役であり、すべての作業を担うわけではない
 
-## Example Execution Flow
+## 実行フローの例
 
 ```
 User: "Implement user authentication with JWT"
 
-1. Load team knowledge → Read previous authentication learnings
-2. Select roles → architect, backend, security, tester, devils-advocate
-3. Create team → "task-auth-jwt"
-4. Create tasks:
-   - Design authentication architecture
-   - Implement JWT generation and validation
-   - Add security middleware
-   - Write authentication tests
-   - Review for security vulnerabilities
-5. Spawn teammates (5 agents for the roles)
-6. Coordinate execution:
-   - Architect designs approach
-   - Implementer writes code
-   - Security reviews for vulnerabilities
-   - Tester adds test coverage
-   - Devils-advocate challenges decisions and identifies issues
-7. Capture learnings:
-   - JWT best practices discovered
-   - Security patterns that worked
-   - Edge cases identified by devils-advocate
-8. Shutdown team
-9. Present summary to user
+1. チームナレッジの読み込み → 過去の認証関連の学習を読む
+2. ロール選択 → architect, backend, security, tester, devils-advocate
+3. チーム作成 → "task-auth-jwt"
+4. タスク作成:
+   - 認証アーキテクチャの設計
+   - JWT 生成と検証の実装
+   - セキュリティミドルウェアの追加
+   - 認証テストの作成
+   - セキュリティ脆弱性のレビュー
+5. チームメイト起動（各ロールで 5 エージェント）
+6. 実行の調整:
+   - アーキテクトがアプローチを設計
+   - 実装者がコードを記述
+   - セキュリティが脆弱性をレビュー
+   - テスターがテストカバレッジを追加
+   - Devils-advocate が決定に異議を唱え問題を特定
+7. 学習の記録:
+   - 発見した JWT ベストプラクティス
+   - 有効だったセキュリティパターン
+   - devils-advocate が特定したエッジケース
+8. チームのシャットダウン
+9. ユーザーにサマリーを提示
 ```
 
-## Troubleshooting
+## トラブルシューティング
 
-- **Teammate not responding**: Check if they're blocked by unfinished tasks
-- **Devils-advocate too passive**: Send direct message asking for critical review
-- **Task conflicts**: Use SendMessage to facilitate discussion between teammates
-- **Knowledge file missing**: Create it fresh - first session always starts without prior knowledge
+- **チームメイトが応答しない**: 未完了タスクでブロックされていないか確認する
+- **Devils-advocate が消極的**: 批判的レビューを依頼する直接メッセージを送る
+- **タスクの競合**: SendMessage でチームメイト間の議論を促進する
+- **ナレッジファイルがない**: 新規作成する — 初回セッションは常に既存ナレッジなしで開始する
